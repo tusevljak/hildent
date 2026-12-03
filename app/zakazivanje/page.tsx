@@ -12,19 +12,14 @@ export const metadata: Metadata = {
   alternates: { canonical: "/zakazivanje" },
 };
 
-const bookingScript = `
-(function (C, A, L) { var p = function (a, ar) { a.q.push(ar); }; var d = C.document; C.Cal = C.Cal || function () { var cal = C.Cal; var ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { var api = function () { p(api, arguments); }; var namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else { p(cal, ar); } return; } p(cal, ar); };
-})(window, "https://app.qbdent.rs/embed/embed.js", "init");
-Cal("init", { origin: "https://app.qbdent.rs" });
-Cal("inline", {
-  elementOrSelector: "#qbdent-booker",
-  calLink: "hildent/pregled",
-  config: { layout: "month_view", theme: "light" }
-});
-Cal("ui", {
-  theme: "light",
-  hideEventTypeDetails: false,
-  cssVarsPerTheme: { light: { "cal-brand": "#008cb2" } }
+// Auto-resize: widget (app.hildent.rs) javlja svoju visinu preko postMessage,
+// pa iframe nema unutrašnji scrollbar.
+const resizeScript = `
+window.addEventListener("message", function (e) {
+  if (e.origin !== "https://app.hildent.rs") return;
+  if (!e.data || e.data.type !== "hildent:height") return;
+  var el = document.getElementById("hildent-booking");
+  if (el) el.style.height = e.data.height + "px";
 });
 `;
 
@@ -62,10 +57,16 @@ export default function ZakazivanjePage() {
       <section className="pb-24" style={{ background: "#fff" }}>
         <div className="max-w-6xl mx-auto px-3 sm:px-6">
           <div
-            className="rounded-2xl overflow-hidden p-1 sm:p-3"
+            className="rounded-2xl p-1 sm:p-3"
             style={{ background: "#fff", boxShadow: "var(--shadow-md)", border: "1px solid #D4EBF0" }}
           >
-            <div id="qbdent-booker" style={{ minHeight: 640, width: "100%" }} />
+            <iframe
+              id="hildent-booking"
+              src="https://app.hildent.rs/book/?lang=sr"
+              title="Online zakazivanje — Hildent"
+              loading="lazy"
+              style={{ width: "100%", border: 0, minHeight: 640, display: "block", borderRadius: 12 }}
+            />
           </div>
 
           {/* Fallback */}
@@ -87,8 +88,8 @@ export default function ZakazivanjePage() {
 
       <Footer />
 
-      <Script id="qbdent-embed" strategy="afterInteractive">
-        {bookingScript}
+      <Script id="hildent-booking-resize" strategy="afterInteractive">
+        {resizeScript}
       </Script>
     </>
   );
