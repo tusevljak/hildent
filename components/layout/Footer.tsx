@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Phone, MapPin, Clock } from "lucide-react";
+import { localePath, type Locale } from "@/lib/i18n";
+import { getDictionary } from "@/lib/dictionaries";
 
 function InstagramIcon({ size = 16 }: { size?: number }) {
   return (
@@ -11,7 +13,10 @@ function InstagramIcon({ size = 16 }: { size?: number }) {
   );
 }
 
-export default function Footer() {
+export default function Footer({ lang }: { lang: Locale }) {
+  const d = getDictionary(lang);
+  const t = d.footer;
+
   return (
     <footer style={{ background: "#EFF8FA", borderTop: "1px solid #CCE8EF" }}>
       <div className="max-w-content mx-auto px-6 lg:px-16 py-16">
@@ -21,7 +26,7 @@ export default function Footer() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/logo.svg" alt="HilDent" className="h-28 md:h-36 w-auto mb-5" />
             <p className="text-sm leading-relaxed" style={{ color: "#6B6B6B" }}>
-              Stomatološka ordinacija Dr Igor Bratić. Savremena stomatologija u centru Beograda.
+              {t.tagline}
             </p>
             <a
               href="https://www.instagram.com/hildent10/"
@@ -38,14 +43,14 @@ export default function Footer() {
           {/* Links */}
           <div>
             <h4 className="font-semibold text-xs mb-4 uppercase tracking-widest" style={{ color: "#008cb2" }}>
-              Stranice
+              {t.pages}
             </h4>
             <ul className="flex flex-col gap-3">
               {[
-                { href: "/o-nama",     label: "O nama" },
-                { href: "/usluge",    label: "Usluge" },
-                { href: "/recenzije", label: "Recenzije" },
-                { href: "/kontakt",   label: "Kontakt" },
+                { href: localePath(lang, "o-nama"), label: d.nav.about },
+                { href: localePath(lang, "usluge"), label: d.nav.services },
+                { href: localePath(lang, "recenzije"), label: d.nav.reviews },
+                { href: localePath(lang, "kontakt"), label: d.nav.contact },
               ].map((l) => (
                 <li key={l.href}>
                   <Link
@@ -63,13 +68,13 @@ export default function Footer() {
           {/* Services */}
           <div>
             <h4 className="font-semibold text-xs mb-4 uppercase tracking-widest" style={{ color: "#008cb2" }}>
-              Usluge
+              {t.services}
             </h4>
             <ul className="flex flex-col gap-3">
-              {["Implantologija", "Invisalign", "Estetska stomatologija", "Ortodoncija", "Oralna hirurgija"].map((s) => (
+              {t.serviceLinks.map((s) => (
                 <li key={s}>
                   <Link
-                    href="/usluge"
+                    href={localePath(lang, "usluge")}
                     className="text-sm transition-colors hover:text-teal"
                     style={{ color: "#2C2C2C" }}
                   >
@@ -83,12 +88,12 @@ export default function Footer() {
           {/* Contact */}
           <div>
             <h4 className="font-semibold text-xs mb-4 uppercase tracking-widest" style={{ color: "#008cb2" }}>
-              Kontakt
+              {t.contact}
             </h4>
             <ul className="flex flex-col gap-3">
               <li className="flex items-start gap-2 text-sm" style={{ color: "#2C2C2C" }}>
                 <MapPin size={15} className="mt-0.5 shrink-0" style={{ color: "#008cb2" }} />
-                Hilandarska 10, Beograd
+                {d.common.addressCity}
               </li>
               <li>
                 <a href="tel:+381653223093" className="flex items-center gap-2 text-sm transition-colors hover:text-teal" style={{ color: "#2C2C2C" }}>
@@ -98,25 +103,25 @@ export default function Footer() {
               </li>
               <li className="flex items-start gap-2 text-sm" style={{ color: "#2C2C2C" }}>
                 <Clock size={15} className="mt-0.5 shrink-0" style={{ color: "#008cb2" }} />
-                <span>Pon–Pet: 09–20h<br />Sub: 09–15h</span>
+                <span>{t.hours[0]}<br />{t.hours[1]}</span>
               </li>
             </ul>
             <a
-              href="/zakazivanje"
+              href={localePath(lang, "zakazivanje")}
               className="mt-6 inline-block px-5 py-2.5 rounded-md text-sm font-semibold text-white transition-all hover:-translate-y-0.5"
               style={{ background: "#f9a11b", boxShadow: "0 4px 16px rgba(249,161,27,0.28)" }}
             >
-              Zakaži online →
+              {d.common.bookOnline} →
             </a>
           </div>
         </div>
 
         <div className="mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3" style={{ borderTop: "1px solid #CCE8EF" }}>
           <p className="text-xs" style={{ color: "#6B6B6B" }}>
-            © {new Date().getFullYear()} Hildent stomatološka ordinacija. Sva prava zadržana.
+            © {new Date().getFullYear()} {t.rights}
           </p>
           <p className="text-xs flex items-center gap-1.5" style={{ color: "#6B6B6B" }}>
-            <span>Hilandarska 10, Beograd · Obezbeđen parking</span>
+            <span>{t.addressParking}</span>
             <span aria-hidden>·</span>
             <span>
               Made by{" "}

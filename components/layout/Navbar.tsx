@@ -2,17 +2,59 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Menu, X, Phone } from "lucide-react";
+import { localePath, locales, type Locale, type RouteKey } from "@/lib/i18n";
+import type { Dictionary } from "@/lib/dictionaries";
 
-const navLinks = [
-  { href: "/o-nama",    label: "O nama" },
-  { href: "/usluge",   label: "Usluge" },
-  { href: "/recenzije",label: "Recenzije" },
-  { href: "/kontakt",  label: "Kontakt" },
-];
+type Props = {
+  lang: Locale;
+  t: Dictionary["nav"] & { phoneDisplay: string; bookExam: string };
+  /** Stranica na kojoj smo — da switcher vodi na istu stranicu na drugom jeziku. */
+  page: RouteKey;
+  sub?: string;
+};
 
-export default function Navbar() {
+/** SR | EN pilula. Ide na istu stranicu na drugom jeziku (pun reload, jer se menja <html lang>). */
+function LangSwitch({ lang, page, sub, label, compact = false }: {
+  lang: Locale; page: RouteKey; sub?: string; label: string; compact?: boolean;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className="inline-flex items-center rounded-full p-0.5 shrink-0"
+      style={{ border: "1.5px solid #D4EBF0", background: "rgba(255,255,255,0.85)" }}
+    >
+      {locales.map((l) => {
+        const active = l === lang;
+        return (
+          <a
+            key={l}
+            href={localePath(l, page, sub)}
+            hrefLang={l}
+            lang={l}
+            aria-current={active ? "true" : undefined}
+            className={`${compact ? "px-2.5 py-1 text-[11px]" : "px-3 py-1 text-xs"} rounded-full font-semibold uppercase tracking-wide transition-colors`}
+            style={active ? { background: "#008cb2", color: "#fff" } : { color: "#008cb2" }}
+          >
+            {l}
+          </a>
+        );
+      })}
+    </div>
+  );
+}
+
+export default function Navbar({ lang, t, page, sub }: Props) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+
+  const navLinks = [
+    { href: localePath(lang, "o-nama"), label: t.about },
+    { href: localePath(lang, "usluge"), label: t.services },
+    { href: localePath(lang, "recenzije"), label: t.reviews },
+    { href: localePath(lang, "kontakt"), label: t.contact },
+  ];
+  const bookingHref = localePath(lang, "zakazivanje");
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -37,8 +79,8 @@ export default function Navbar() {
       >
         {/* Logo — wordmark na vrhu, na scroll se pretapa u planeta-ikonicu */}
         <Link
-          href="/"
-          aria-label="HilDent početna"
+          href={localePath(lang, "home")}
+          aria-label={t.homeAria}
           className={`relative shrink-0 transition-all duration-500 ease-out ${
             scrolled ? "h-12 w-12" : "h-28 w-[210px]"
           }`}
@@ -107,33 +149,38 @@ export default function Navbar() {
           ))}
         </nav>
 
-        {/* CTA */}
+        {/* CTA + jezik */}
         <div className="hidden md:flex items-center gap-4">
+          <LangSwitch lang={lang} page={page} sub={sub} label={t.switchAria} />
           <a
             href="tel:+381653223093"
-            className="flex items-center gap-2 text-sm font-medium"
+            className="hidden lg:flex items-center gap-2 text-sm font-medium whitespace-nowrap"
             style={{ color: "#008cb2" }}
           >
             <Phone size={15} />
-            065 32 23 093
+            {t.phoneDisplay}
           </a>
           <a
-            href="/zakazivanje"
-            className="px-5 py-2.5 rounded-md text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5"
+            href={bookingHref}
+            className="px-5 py-2.5 rounded-md text-sm font-semibold text-white whitespace-nowrap transition-all duration-200 hover:-translate-y-0.5"
             style={{ background: "#f9a11b" }}
           >
-            Zakaži pregled
+            {t.bookExam}
           </a>
         </div>
 
-        {/* Hamburger */}
-        <button
-          className="md:hidden p-2"
-          onClick={() => setOpen(!open)}
-          aria-label="Meni"
-        >
-          {open ? <X size={24} /> : <Menu size={24} />}
-        </button>
+        {/* Mobilni: jezik uvek vidljiv + hamburger */}
+        <div className="md:hidden flex items-center gap-2">
+          <LangSwitch lang={lang} page={page} sub={sub} label={t.switchAria} compact />
+          <button
+            className="p-2"
+            onClick={() => setOpen(!open)}
+            aria-label={t.menuAria}
+            aria-expanded={open}
+          >
+            {open ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile menu */}
@@ -150,11 +197,11 @@ export default function Navbar() {
             </Link>
           ))}
           <a
-            href="/zakazivanje"
+            href={bookingHref}
             className="mt-2 px-5 py-3 rounded-md text-sm font-semibold text-white text-center"
             style={{ background: "#f9a11b" }}
           >
-            Zakaži pregled
+            {t.bookExam}
           </a>
         </div>
       )}

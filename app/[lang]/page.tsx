@@ -1,47 +1,36 @@
-import Navbar from "@/components/layout/Navbar";
+import type { Metadata } from "next";
+import SiteHeader from "@/components/layout/SiteHeader";
 import Footer from "@/components/layout/Footer";
 import OrbitDecor from "@/components/OrbitDecor";
 import Link from "next/link";
 import Image from "next/image";
-import { MapPin, Phone, Clock, ParkingCircle, ArrowRight, CheckCircle, ExternalLink } from "lucide-react";
+import { MapPin, Phone, ParkingCircle, ArrowRight, CheckCircle, ExternalLink } from "lucide-react";
 import ReviewsSlider from "@/components/ReviewsSlider";
+import { getDictionary, getLang } from "@/lib/dictionaries";
+import { alternatesFor, localePath } from "@/lib/i18n";
 
-const featuredServices = [
-  {
-    title: "Implantologija",
-    desc: "Trajno rešenje za nedostajuće zube uz Nobel, Straumann i Alpha implantate.",
-    icon: "/brand/planeta-plava.svg",
-  },
-  {
-    title: "Invisalign",
-    desc: "Nevidljive ortodontske folije za ravan osmeh – bez aparatića.",
-    icon: "/brand/planeta-zuta.svg",
-  },
-  {
-    title: "Estetska stomatologija",
-    desc: "Beljenje zuba, viniri i fasete za savršen, prirodan osmeh.",
-    icon: "/brand/planeta-ljubicasta.svg",
-  },
-  {
-    title: "Opšta stomatologija",
-    desc: "Preventivni pregledi, plombe, čišćenje i endodoncija.",
-    icon: "/brand/planeta-zelena.svg",
-  },
+type Props = { params: Promise<{ lang: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const lang = await getLang(params);
+  return { alternates: alternatesFor(lang, "home") };
+}
+
+const featuredIcons = [
+  "/brand/planeta-plava.svg",
+  "/brand/planeta-zuta.svg",
+  "/brand/planeta-ljubicasta.svg",
+  "/brand/planeta-zelena.svg",
 ];
 
-const whyUs = [
-  "Savremena dijagnostika i oprema",
-  "Individualni pristup svakom pacijentu",
-  "Prijatna i opuštajuća atmosfera",
-  "Transparentni cenovnik",
-  "Centar Beograda – obezbeđen parking",
-  "Online zakazivanje 24/7",
-];
+export default async function HomePage({ params }: Props) {
+  const lang = await getLang(params);
+  const d = getDictionary(lang);
+  const t = d.home;
 
-export default function HomePage() {
   return (
     <>
-      <Navbar />
+      <SiteHeader lang={lang} page="home" />
 
       {/* HERO */}
       <section
@@ -83,37 +72,37 @@ export default function HomePage() {
                 className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest mb-6"
                 style={{ background: "rgba(0,140,178,0.1)", color: "#008cb2" }}
               >
-                Stomatološka ordinacija · Beograd
+                {t.eyebrow}
               </div>
 
               <h1
                 className="font-extrabold leading-none mb-6"
                 style={{ fontSize: "clamp(48px, 7vw, 88px)", color: "#1A1A1A" }}
               >
-                Vaš osmeh,{" "}
-                <span style={{ color: "#008cb2" }}>naša</span>{" "}
-                strast.
+                {t.heroTitle[0]}{" "}
+                <span style={{ color: "#008cb2" }}>{t.heroTitle[1]}</span>{" "}
+                {t.heroTitle[2]}
               </h1>
 
               <p className="text-lg font-light leading-relaxed mb-8 max-w-lg" style={{ color: "#6B6B6B" }}>
-                Savremena stomatološka ordinacija u srcu Beograda. Maksimalna posvećenost, najnovija tehnologija i individualan pristup svakom pacijentu.
+                {t.heroText}
               </p>
 
               <div className="flex flex-wrap gap-4 mb-10">
                 <a
-                  href="/zakazivanje"
+                  href={localePath(lang, "zakazivanje")}
                   className="inline-flex items-center gap-2 px-7 py-3.5 rounded-md font-semibold text-white transition-all hover:-translate-y-0.5"
                   style={{ background: "#f9a11b", boxShadow: "0 4px 16px rgba(249,161,27,0.35)" }}
                 >
-                  Zakaži pregled
+                  {d.common.bookExam}
                   <ArrowRight size={16} />
                 </a>
                 <Link
-                  href="/usluge"
+                  href={localePath(lang, "usluge")}
                   className="inline-flex items-center gap-2 px-7 py-3.5 rounded-md font-semibold border-2 transition-all hover:-translate-y-0.5"
                   style={{ borderColor: "#008cb2", color: "#008cb2" }}
                 >
-                  Pogledaj usluge
+                  {t.seeServices}
                 </Link>
               </div>
 
@@ -124,11 +113,11 @@ export default function HomePage() {
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Phone size={14} style={{ color: "#008cb2" }} />
-                  065 32 23 093
+                  {d.common.phoneDisplay}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <ParkingCircle size={14} style={{ color: "#008cb2" }} />
-                  Obezbeđen parking
+                  {d.common.guaranteedParking}
                 </span>
               </div>
             </div>
@@ -148,7 +137,7 @@ export default function HomePage() {
               >
                 <Image
                   src="/images/naslovna-1.webp"
-                  alt="Dr Igor Bratić sa asistentkinjom u Hildent ordinaciji"
+                  alt={t.heroImageAlt}
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 50vw"
@@ -161,7 +150,7 @@ export default function HomePage() {
                 style={{ background: "#fff", boxShadow: "0 12px 32px rgba(0,140,178,0.18)" }}
               >
                 {[
-                  { value: "10+", label: "God. iskustva" },
+                  { value: "10+", label: t.statYears },
                   { value: "5★", label: "Google" },
                 ].map((s) => (
                   <div key={s.label} className="flex flex-col gap-0.5 px-3">
@@ -185,22 +174,22 @@ export default function HomePage() {
         <div className="max-w-content mx-auto px-6 lg:px-16 relative z-10">
           <div className="mb-12 reveal">
             <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: "#008cb2" }}>
-              Šta nudimo
+              {t.servicesEyebrow}
             </span>
             <h2 className="text-4xl font-bold mt-2" style={{ color: "#1A1A1A" }}>
-              Istaknute usluge
+              {t.servicesTitle}
             </h2>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 reveal">
-            {featuredServices.map((s) => (
+            {t.featured.map((s, i) => (
               <div
                 key={s.title}
                 className="rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 cursor-pointer"
                 style={{ background: "#EFF8FA", boxShadow: "var(--shadow-sm)" }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={s.icon} alt="" aria-hidden className="w-16 h-16 mb-4" />
+                <img src={featuredIcons[i]} alt="" aria-hidden className="w-16 h-16 mb-4" />
                 <h3 className="font-semibold text-base mb-2" style={{ color: "#1A1A1A" }}>
                   {s.title}
                 </h3>
@@ -213,11 +202,11 @@ export default function HomePage() {
 
           <div className="mt-10 text-center">
             <Link
-              href="/usluge"
+              href={localePath(lang, "usluge")}
               className="inline-flex items-center gap-2 font-semibold text-sm transition-colors hover:underline"
               style={{ color: "#008cb2" }}
             >
-              Pogledaj sve usluge i cenovnik
+              {t.allServices}
               <ArrowRight size={15} />
             </Link>
           </div>
@@ -235,7 +224,7 @@ export default function HomePage() {
             >
               <Image
                 src="/images/dr-igor-bratic.webp"
-                alt="Dr Igor Bratić u ordinaciji Hildent"
+                alt={t.whyImageAlt}
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
@@ -245,25 +234,25 @@ export default function HomePage() {
             {/* Text + checklist */}
             <div className="flex flex-col justify-center order-2">
               <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: "#008cb2" }}>
-                Zašto Hildent
+                {t.whyEyebrow}
               </span>
               <h2 className="text-4xl font-bold mt-2 mb-6" style={{ color: "#1A1A1A" }}>
-                Stomatologija kojoj<br />možete verovati
+                {t.whyTitle[0]}<br />{t.whyTitle[1]}
               </h2>
               <p className="text-base leading-relaxed mb-6" style={{ color: "#6B6B6B" }}>
-                Dr Igor Bratić i tim posvećeni su pružanju vrhunske stomatološke zaštite uz korišćenje najsavremenije opreme i individualnog pristupa svakom pacijentu.
+                {t.whyText}
               </p>
               <Link
-                href="/o-nama"
+                href={localePath(lang, "o-nama")}
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-md font-semibold text-white transition-all hover:-translate-y-0.5 self-start mb-8"
                 style={{ background: "#008cb2" }}
               >
-                Saznaj više o nama
+                {t.learnMore}
                 <ArrowRight size={15} />
               </Link>
 
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {whyUs.map((item) => (
+                {t.whyUs.map((item) => (
                   <li
                     key={item}
                     className="flex items-start gap-3 p-4 rounded-xl bg-white"
@@ -288,20 +277,16 @@ export default function HomePage() {
             {/* Tekst */}
             <div>
               <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: "#008cb2" }}>
-                Za celu porodicu
+                {t.familyEyebrow}
               </span>
               <h2 className="text-4xl font-bold mt-2 mb-6" style={{ color: "#1A1A1A" }}>
-                Toplina u svakom<br />pregledu
+                {t.familyTitle[0]}<br />{t.familyTitle[1]}
               </h2>
               <p className="text-base leading-relaxed mb-6" style={{ color: "#6B6B6B" }}>
-                Od prvog mlečnog zuba do osmeha koji traje ceo život — kod nas su dobrodošli svi uzrasti. Verujemo da dobra stomatologija počinje osećajem sigurnosti, pa gradimo opuštenu i prijatnu atmosferu u kojoj se i najmlađi i najstariji pacijenti osećaju kao kod kuće.
+                {t.familyText}
               </p>
               <ul className="flex flex-col gap-3">
-                {[
-                  "Nežan i strpljiv pristup deci i anksioznim pacijentima",
-                  "Individualan plan terapije za svakog člana porodice",
-                  "Iskren razgovor i jasna cena — bez iznenađenja",
-                ].map((item) => (
+                {t.familyList.map((item) => (
                   <li key={item} className="flex items-start gap-3">
                     <span
                       className="mt-1 flex items-center justify-center w-5 h-5 rounded-full shrink-0"
@@ -319,13 +304,13 @@ export default function HomePage() {
             <div className="relative">
               <div className="grid grid-cols-2 gap-4">
                 <div className="relative rounded-3xl overflow-hidden aspect-[3/4]" style={{ boxShadow: "var(--shadow-md)" }}>
-                  <Image src="/images/toplina-1.webp" alt="Zadovoljna pacijentkinja Hildent" fill sizes="(max-width:1024px) 50vw, 25vw" className="object-cover" />
+                  <Image src="/images/toplina-1.webp" alt={t.familyAlts[0]} fill sizes="(max-width:1024px) 50vw, 25vw" className="object-cover" />
                 </div>
                 <div className="relative rounded-3xl overflow-hidden aspect-[3/4] translate-y-8" style={{ boxShadow: "var(--shadow-md)" }}>
-                  <Image src="/images/toplina-3.webp" alt="Nasmejan tim ordinacije Hildent" fill sizes="(max-width:1024px) 50vw, 25vw" className="object-cover" />
+                  <Image src="/images/toplina-3.webp" alt={t.familyAlts[1]} fill sizes="(max-width:1024px) 50vw, 25vw" className="object-cover" />
                 </div>
                 <div className="relative rounded-3xl overflow-hidden aspect-[16/10] col-span-2 mt-4" style={{ boxShadow: "var(--shadow-md)" }}>
-                  <Image src="/images/toplina-2.webp" alt="Dr Igor Bratić sa timom tokom pregleda" fill sizes="(max-width:1024px) 100vw, 50vw" className="object-cover" />
+                  <Image src="/images/toplina-2.webp" alt={t.familyAlts[2]} fill sizes="(max-width:1024px) 100vw, 50vw" className="object-cover" />
                 </div>
               </div>
               <svg className="absolute -top-4 -left-4 w-8 h-8 animate-sparkle" viewBox="0 0 24 24" fill="#f9a11b">
@@ -355,11 +340,11 @@ export default function HomePage() {
               <img src="/brand/planeta-zuta.svg" alt="" aria-hidden className="w-28 h-28 shrink-0 drop-shadow-xl animate-sparkle" />
               <div className="text-center sm:text-left">
                 <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: "#70c9c0" }}>
-                  Za naše najmlađe
+                  {t.kidsEyebrow}
                 </span>
-                <h3 className="text-3xl font-bold text-white mt-2 mb-3">Mali istraživači svemira</h3>
+                <h3 className="text-3xl font-bold text-white mt-2 mb-3">{t.kidsTitle}</h3>
                 <p className="text-base leading-relaxed max-w-2xl" style={{ color: "rgba(255,255,255,0.85)" }}>
-                  Kod nas deca ne strahuju od stolice — pretvaramo pregled u malu svemirsku avanturu na Planeti HilDent. Posle svake uspešne posete, mali istraživač dobija svoju HilDent nalepnicu za hrabrost.
+                  {t.kidsText}
                 </p>
               </div>
             </div>
@@ -374,22 +359,22 @@ export default function HomePage() {
           <div className="flex flex-wrap items-end justify-between gap-4 mb-12 reveal">
             <div>
               <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: "#008cb2" }}>
-                Iskustva pacijenata
+                {t.reviewsEyebrow}
               </span>
               <h2 className="text-4xl font-bold mt-2" style={{ color: "#1A1A1A" }}>
-                Šta kažu naši pacijenti
+                {t.reviewsTitle}
               </h2>
             </div>
             <Link
-              href="/recenzije"
+              href={localePath(lang, "recenzije")}
               className="text-sm font-semibold flex items-center gap-1 hover:underline"
               style={{ color: "#008cb2" }}
             >
-              Sve recenzije <ArrowRight size={14} />
+              {t.allReviews} <ArrowRight size={14} />
             </Link>
           </div>
 
-          <ReviewsSlider />
+          <ReviewsSlider lang={lang} t={d.reviewsSlider} />
 
           <div className="mt-8 flex justify-center">
             <a
@@ -399,7 +384,7 @@ export default function HomePage() {
               className="inline-flex items-center gap-2 text-sm font-semibold hover:underline"
               style={{ color: "#008cb2" }}
             >
-              Pogledaj sve recenzije na Google-u
+              {t.googleReviews}
               <ExternalLink size={14} />
             </a>
           </div>
@@ -412,30 +397,30 @@ export default function HomePage() {
         <OrbitDecor tone="white" flip className="bottom-[-160px] left-[-120px] w-[440px] h-[440px]" />
         <div className="max-w-content mx-auto px-6 lg:px-16 text-center relative z-10 reveal">
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-            Vaš osmeh zaslužuje pažnju
+            {t.ctaTitle}
           </h2>
           <p className="text-base mb-8 max-w-xl mx-auto" style={{ color: "rgba(255,255,255,0.8)" }}>
-            Zakažite pregled danas i napravite prvi korak ka zdravijim zubima.
+            {t.ctaText}
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <a
-              href="/zakazivanje"
+              href={localePath(lang, "zakazivanje")}
               className="px-8 py-3.5 rounded-md font-semibold text-white transition-all hover:-translate-y-0.5"
               style={{ background: "#f9a11b", boxShadow: "0 4px 16px rgba(0,0,0,0.2)" }}
             >
-              Zakaži online →
+              {d.common.bookOnline} →
             </a>
             <a
               href="tel:+381653223093"
               className="px-8 py-3.5 rounded-md font-semibold border-2 border-white text-white transition-all hover:bg-white hover:text-teal"
             >
-              Pozovi nas
+              {d.common.callUs}
             </a>
           </div>
         </div>
       </section>
 
-      <Footer />
+      <Footer lang={lang} />
     </>
   );
 }
