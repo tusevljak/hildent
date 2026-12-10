@@ -19,15 +19,29 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-// Auto-resize: widget (app.hildent.rs) javlja svoju visinu preko postMessage,
-// pa iframe nema unutrašnji scrollbar.
+// Auto-resize: widget (app.hildent.rs) javlja svoju visinu porukom
+// "hildent-booking:height". Mi mu šaljemo "ping" (da odmah javi visinu, za
+// slučaj da je poruka stigla pre ove skripte) i "resized" (da sakrije svoj
+// scrollbar, jer iframe sada raste sa sadržajem).
 const resizeScript = `
-window.addEventListener("message", function (e) {
-  if (e.origin !== "https://app.hildent.rs") return;
-  if (!e.data || e.data.type !== "hildent:height") return;
+(function () {
+  var ORIGIN = "https://app.hildent.rs";
   var el = document.getElementById("hildent-booking");
-  if (el) el.style.height = e.data.height + "px";
-});
+  if (!el) return;
+  window.addEventListener("message", function (e) {
+    if (e.origin !== ORIGIN || e.source !== el.contentWindow) return;
+    if (!e.data || e.data.type !== "hildent-booking:height") return;
+    var h = Number(e.data.height);
+    if (!(h > 0)) return;
+    el.style.height = h + "px";
+    el.contentWindow.postMessage({ type: "hildent-booking:resized" }, ORIGIN);
+  });
+  function ping() {
+    if (el.contentWindow) el.contentWindow.postMessage({ type: "hildent-booking:ping" }, ORIGIN);
+  }
+  el.addEventListener("load", ping);
+  ping();
+})();
 `;
 
 export default async function ZakazivanjePage({ params }: Props) {
@@ -75,8 +89,7 @@ export default async function ZakazivanjePage({ params }: Props) {
               id="hildent-booking"
               src={`https://app.hildent.rs/book/?lang=${lang}`}
               title={t.widgetTitle}
-              loading="lazy"
-              style={{ width: "100%", border: 0, minHeight: 640, display: "block", borderRadius: 12 }}
+              style={{ width: "100%", height: 640, border: 0, display: "block", borderRadius: 12 }}
             />
           </div>
 
