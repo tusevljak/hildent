@@ -1,22 +1,33 @@
 import type { Metadata } from "next";
 import OrbitDecor from "@/components/OrbitDecor";
-import Navbar from "@/components/layout/Navbar";
+import SiteHeader from "@/components/layout/SiteHeader";
 import Footer from "@/components/layout/Footer";
 import ReviewsSlider from "@/components/ReviewsSlider";
 import Image from "next/image";
 import { Star, ExternalLink } from "lucide-react";
+import { getDictionary, getLang } from "@/lib/dictionaries";
+import { alternatesFor } from "@/lib/i18n";
 
-export const metadata: Metadata = {
-  title: "Recenzije pacijenata – iskustva iz Hildenta",
-  description:
-    "Iskustva pacijenata stomatološke ordinacije Hildent (Stari Grad, Beograd). Pročitajte recenzije o implantologiji, Invisalign terapiji, estetskoj i opštoj stomatologiji.",
-  alternates: { canonical: "/recenzije" },
-};
+type Props = { params: Promise<{ lang: string }> };
 
-export default function RecenzijePage() {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const lang = await getLang(params);
+  const t = getDictionary(lang).reviews;
+  return {
+    title: t.metaTitle,
+    description: t.metaDescription,
+    alternates: alternatesFor(lang, "recenzije"),
+  };
+}
+
+export default async function RecenzijePage({ params }: Props) {
+  const lang = await getLang(params);
+  const d = getDictionary(lang);
+  const t = d.reviews;
+
   return (
     <>
-      <Navbar />
+      <SiteHeader lang={lang} page="recenzije" />
 
       {/* HERO */}
       <section
@@ -28,14 +39,14 @@ export default function RecenzijePage() {
           <div className="grid lg:grid-cols-[1.2fr_1fr] gap-12 items-center mb-4">
             <div>
               <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: "#008cb2" }}>
-                Iskustva pacijenata
+                {t.eyebrow}
               </span>
               <h1
                 className="font-extrabold mt-2 mb-6 leading-tight"
                 style={{ fontSize: "clamp(40px, 6vw, 72px)", color: "#1A1A1A" }}
               >
-                Šta kažu naši<br />
-                <span style={{ color: "#008cb2" }}>pacijenti</span>
+                {t.title[0]}<br />
+                <span style={{ color: "#008cb2" }}>{t.title[1]}</span>
               </h1>
             </div>
             <div
@@ -44,7 +55,7 @@ export default function RecenzijePage() {
             >
               <Image
                 src="/images/recenzije-1.jpg"
-                alt="Zadovoljna pacijentkinja nakon tretmana u Hildent ordinaciji"
+                alt={t.heroImageAlt}
                 fill
                 sizes="(max-width: 1024px) 100vw, 40vw"
                 className="object-cover"
@@ -67,12 +78,12 @@ export default function RecenzijePage() {
                   ))}
                 </div>
                 <p className="text-xs font-medium" style={{ color: "#6B6B6B" }}>
-                  Google recenzije
+                  {t.googleReviews}
                 </p>
               </div>
             </div>
             <p className="text-base" style={{ color: "#6B6B6B" }}>
-              50+ zadovoljnih pacijenata koji su nam ukazali poverenje
+              {t.happyPatients}
             </p>
           </div>
         </div>
@@ -81,7 +92,7 @@ export default function RecenzijePage() {
       {/* REVIEWS GRID */}
       <section className="py-16 pb-24" style={{ background: "#fff" }}>
         <div className="max-w-content mx-auto px-6 lg:px-16">
-          <ReviewsSlider />
+          <ReviewsSlider lang={lang} t={d.reviewsSlider} />
         </div>
       </section>
 
@@ -89,10 +100,10 @@ export default function RecenzijePage() {
       <section className="py-20" style={{ background: "#F0F8FA" }}>
         <div className="max-w-content mx-auto px-6 lg:px-16 text-center">
           <h2 className="text-3xl font-bold mb-4" style={{ color: "#1A1A1A" }}>
-            Bili ste kod nas?
+            {t.ctaTitle}
           </h2>
           <p className="text-base mb-8 max-w-lg mx-auto" style={{ color: "#6B6B6B" }}>
-            Vaše mišljenje nam je izuzetno važno. Pomozite drugima da nas pronađu i ostavite recenziju na Google-u.
+            {t.ctaText}
           </p>
           <a
             href="https://maps.app.goo.gl/5LHrN8GphyaGrJ6i6"
@@ -101,13 +112,13 @@ export default function RecenzijePage() {
             className="inline-flex items-center gap-2 px-8 py-3.5 rounded-md font-semibold text-white transition-all hover:-translate-y-0.5"
             style={{ background: "#008cb2" }}
           >
-            Ostavi recenziju na Google
+            {t.ctaButton}
             <ExternalLink size={15} />
           </a>
         </div>
       </section>
 
-      <Footer />
+      <Footer lang={lang} />
     </>
   );
 }

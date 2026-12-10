@@ -3,14 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Star, ChevronLeft, ChevronRight } from "lucide-react";
 import { reviews as seedReviews, type Review } from "@/data/reviews";
+import type { Locale } from "@/lib/i18n";
+import type { Dictionary } from "@/lib/dictionaries";
 
-function formatDate(dateStr: string) {
+function formatDate(dateStr: string, lang: Locale) {
   const d = new Date(dateStr);
   if (isNaN(d.getTime())) return "";
-  return d.toLocaleDateString("sr-RS", { day: "numeric", month: "long", year: "numeric" });
+  return d.toLocaleDateString(lang === "en" ? "en-GB" : "sr-RS", { day: "numeric", month: "long", year: "numeric" });
 }
 
-export default function ReviewsSlider() {
+export default function ReviewsSlider({ lang, t }: { lang: Locale; t: Dictionary["reviewsSlider"] }) {
   const [reviews, setReviews] = useState<Review[]>(seedReviews);
   const trackRef = useRef<HTMLDivElement>(null);
 
@@ -104,7 +106,7 @@ export default function ReviewsSlider() {
                   <span className="text-xs font-medium" style={{ color: "#008cb2" }}>{r.service}</span>
                 )}
                 {r.date && (
-                  <span className="text-xs" style={{ color: "#6B6B6B" }}>· {formatDate(r.date)}</span>
+                  <span className="text-xs" style={{ color: "#6B6B6B" }}>· {formatDate(r.date, lang)}</span>
                 )}
               </div>
             </div>
@@ -116,7 +118,7 @@ export default function ReviewsSlider() {
         <div className="flex items-center gap-3 mt-6">
           <button
             onClick={() => scrollByCards(-1)}
-            aria-label="Prethodne recenzije"
+            aria-label={t.prev}
             className="w-10 h-10 rounded-full flex items-center justify-center transition-all hover:-translate-y-0.5"
             style={{ background: "#fff", boxShadow: "var(--shadow-md)", color: "#008cb2" }}
           >
@@ -124,7 +126,7 @@ export default function ReviewsSlider() {
           </button>
           <button
             onClick={() => scrollByCards(1)}
-            aria-label="Sledeće recenzije"
+            aria-label={t.next}
             className="w-10 h-10 rounded-full flex items-center justify-center transition-all hover:-translate-y-0.5"
             style={{ background: "#fff", boxShadow: "var(--shadow-md)", color: "#008cb2" }}
           >

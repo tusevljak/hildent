@@ -1,20 +1,38 @@
+import type { Metadata } from "next";
 import OrbitDecor from "@/components/OrbitDecor";
-import Navbar from "@/components/layout/Navbar";
+import SiteHeader from "@/components/layout/SiteHeader";
 import Footer from "@/components/layout/Footer";
 import { blogPosts } from "@/data/blog-posts";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Clock, Tag } from "lucide-react";
+import { getDictionary, getLang } from "@/lib/dictionaries";
+import { alternatesFor, localePath, type Locale } from "@/lib/i18n";
 
-function formatDate(dateStr: string) {
-  const d = new Date(dateStr);
-  return d.toLocaleDateString("sr-RS", { day: "numeric", month: "long", year: "numeric" });
+type Props = { params: Promise<{ lang: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const lang = await getLang(params);
+  const t = getDictionary(lang).blog;
+  return {
+    title: t.metaTitle,
+    description: t.metaDescription,
+    alternates: alternatesFor(lang, "blog"),
+  };
 }
 
-export default function BlogPage() {
+function formatDate(dateStr: string, lang: Locale) {
+  const d = new Date(dateStr);
+  return d.toLocaleDateString(lang === "en" ? "en-GB" : "sr-RS", { day: "numeric", month: "long", year: "numeric" });
+}
+
+export default async function BlogPage({ params }: Props) {
+  const lang = await getLang(params);
+  const t = getDictionary(lang).blog;
+
   return (
     <>
-      <Navbar />
+      <SiteHeader lang={lang} page="blog" />
 
       {/* HERO */}
       <section
@@ -24,17 +42,17 @@ export default function BlogPage() {
         <OrbitDecor className="top-[-140px] right-[-140px] w-[560px] h-[560px]" />
         <div className="max-w-content mx-auto px-6 lg:px-16">
           <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: "#008cb2" }}>
-            Saveti i novosti
+            {t.eyebrow}
           </span>
           <h1
             className="font-extrabold mt-2 mb-6 leading-tight"
             style={{ fontSize: "clamp(40px, 6vw, 72px)", color: "#1A1A1A" }}
           >
-            Blog<br />
-            <span style={{ color: "#008cb2" }}>ordinacije</span>
+            {t.title[0]}<br />
+            <span style={{ color: "#008cb2" }}>{t.title[1]}</span>
           </h1>
           <p className="text-lg font-light leading-relaxed max-w-2xl" style={{ color: "#6B6B6B" }}>
-            Ostanite informisani o najnovijim trendovima u stomatologiji i saznajte kako da što bolje brinete o svom osmehu.
+            {t.intro}
           </p>
         </div>
       </section>
@@ -52,7 +70,7 @@ export default function BlogPage() {
                 <div className="relative h-48 overflow-hidden" style={{ background: "#F0F8FA" }}>
                   <Image
                     src={post.image}
-                    alt={post.title}
+                    alt={post.title[lang]}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -66,32 +84,32 @@ export default function BlogPage() {
                       style={{ background: "rgba(0,140,178,0.1)", color: "#008cb2" }}
                     >
                       <Tag size={10} />
-                      {post.category}
+                      {post.category[lang]}
                     </span>
                     <span className="text-xs flex items-center gap-1" style={{ color: "#6B6B6B" }}>
                       <Clock size={10} />
-                      {post.readTime} min čitanja
+                      {post.readTime} {t.minRead}
                     </span>
                   </div>
 
                   <h2 className="font-bold text-lg leading-snug mb-3 group-hover:text-teal transition-colors" style={{ color: "#1A1A1A" }}>
-                    {post.title}
+                    {post.title[lang]}
                   </h2>
 
                   <p className="text-sm leading-relaxed mb-4" style={{ color: "#6B6B6B" }}>
-                    {post.excerpt}
+                    {post.excerpt[lang]}
                   </p>
 
                   <div className="flex items-center justify-between">
                     <span className="text-xs" style={{ color: "#6B6B6B" }}>
-                      {formatDate(post.date)}
+                      {formatDate(post.date, lang)}
                     </span>
                     <Link
-                      href={`/blog/${post.slug}`}
+                      href={localePath(lang, "blog", post.slug)}
                       className="inline-flex items-center gap-1 text-xs font-semibold transition-colors hover:underline"
                       style={{ color: "#008cb2" }}
                     >
-                      Pročitaj više
+                      {t.readMore}
                       <ArrowRight size={12} />
                     </Link>
                   </div>
@@ -102,7 +120,7 @@ export default function BlogPage() {
         </div>
       </section>
 
-      <Footer />
+      <Footer lang={lang} />
     </>
   );
 }

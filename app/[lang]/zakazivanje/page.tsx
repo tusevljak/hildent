@@ -1,16 +1,23 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import Navbar from "@/components/layout/Navbar";
+import SiteHeader from "@/components/layout/SiteHeader";
 import Footer from "@/components/layout/Footer";
 import OrbitDecor from "@/components/OrbitDecor";
 import { Phone } from "lucide-react";
+import { getDictionary, getLang } from "@/lib/dictionaries";
+import { alternatesFor } from "@/lib/i18n";
 
-export const metadata: Metadata = {
-  title: "Zakazivanje pregleda online",
-  description:
-    "Zakažite stomatološki pregled online u Hildentu (Hilandarska 10, Stari Grad, Beograd). Izaberite termin koji vam odgovara — brzo i jednostavno.",
-  alternates: { canonical: "/zakazivanje" },
-};
+type Props = { params: Promise<{ lang: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const lang = await getLang(params);
+  const t = getDictionary(lang).booking;
+  return {
+    title: t.metaTitle,
+    description: t.metaDescription,
+    alternates: alternatesFor(lang, "zakazivanje"),
+  };
+}
 
 // Auto-resize: widget (app.hildent.rs) javlja svoju visinu preko postMessage,
 // pa iframe nema unutrašnji scrollbar.
@@ -23,10 +30,14 @@ window.addEventListener("message", function (e) {
 });
 `;
 
-export default function ZakazivanjePage() {
+export default async function ZakazivanjePage({ params }: Props) {
+  const lang = await getLang(params);
+  const d = getDictionary(lang);
+  const t = d.booking;
+
   return (
     <>
-      <Navbar />
+      <SiteHeader lang={lang} page="zakazivanje" />
 
       {/* HERO */}
       <section
@@ -36,18 +47,18 @@ export default function ZakazivanjePage() {
         <OrbitDecor className="top-[-140px] right-[-140px] w-[560px] h-[560px]" />
         <div className="max-w-content mx-auto px-6 lg:px-16 text-center">
           <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: "#008cb2" }}>
-            Online zakazivanje
+            {t.eyebrow}
           </span>
           <h1
             className="font-extrabold mt-2 mb-4 leading-tight"
             style={{ fontSize: "clamp(36px, 5vw, 60px)", color: "#1A1A1A" }}
           >
-            Zakažite svoj termin
+            {t.title}
           </h1>
           <p className="text-lg font-light leading-relaxed max-w-2xl mx-auto" style={{ color: "#6B6B6B" }}>
-            Izaberite uslugu i termin koji vam odgovara — potvrda stiže odmah. Ako više volite telefon, tu smo na{" "}
+            {t.introBefore}{" "}
             <a href="tel:+381653223093" className="font-medium hover:underline" style={{ color: "#008cb2" }}>
-              065 32 23 093
+              {d.common.phoneDisplay}
             </a>.
           </p>
         </div>
@@ -72,7 +83,7 @@ export default function ZakazivanjePage() {
           {/* Fallback */}
           <div className="mt-8 text-center">
             <p className="text-sm mb-3" style={{ color: "#6B6B6B" }}>
-              Widget se ne učitava? Pozovite nas direktno:
+              {t.fallback}
             </p>
             <a
               href="tel:+381653223093"
@@ -80,13 +91,13 @@ export default function ZakazivanjePage() {
               style={{ background: "#008cb2" }}
             >
               <Phone size={16} />
-              065 32 23 093
+              {d.common.phoneDisplay}
             </a>
           </div>
         </div>
       </section>
 
-      <Footer />
+      <Footer lang={lang} />
 
       <Script id="hildent-booking-resize" strategy="afterInteractive">
         {resizeScript}

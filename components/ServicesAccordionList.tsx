@@ -1,14 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { serviceCategories } from "@/data/services";
+import { serviceCategories, type ServiceCategory } from "@/data/services";
 import { ChevronDown, ChevronUp } from "lucide-react";
+import type { Locale } from "@/lib/i18n";
+import type { Dictionary } from "@/lib/dictionaries";
 
-function formatPrice(price: number) {
-  return price.toLocaleString("sr-RS") + " rsd";
+type T = Dictionary["servicesList"];
+
+function formatPrice(price: number, lang: Locale, t: T) {
+  return price.toLocaleString(lang === "en" ? "en-US" : "sr-RS") + " " + t.currency;
 }
 
-function ServiceAccordion({ category }: { category: typeof serviceCategories[0] }) {
+/** "1 usluga / 4 usluge / 16 usluga", "1 service / 4 services" */
+function countLabel(n: number, lang: Locale, t: T) {
+  const form = new Intl.PluralRules(lang).select(n);
+  return `${n} ${form === "one" ? t.count.one : form === "few" ? t.count.few : t.count.other}`;
+}
+
+function ServiceAccordion({ category, lang, t }: { category: ServiceCategory; lang: Locale; t: T }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -28,14 +38,14 @@ function ServiceAccordion({ category }: { category: typeof serviceCategories[0] 
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-3">
             <h3 className="font-semibold text-base" style={{ color: "#1A1A1A" }}>
-              {category.title}
+              {category.title[lang]}
             </h3>
             {category.comingSoon && (
               <span
                 className="text-xs font-semibold px-2 py-0.5 rounded-full"
                 style={{ background: "#f9a11b", color: "#fff" }}
               >
-                Uskoro
+                {t.comingSoon}
               </span>
             )}
           </div>
@@ -43,7 +53,7 @@ function ServiceAccordion({ category }: { category: typeof serviceCategories[0] 
         <div className="flex items-center gap-3 shrink-0 ml-4">
           {!category.comingSoon && (
             <span className="text-xs font-medium hidden sm:block" style={{ color: "#6B6B6B" }}>
-              {category.items.length} usluga
+              {countLabel(category.items.length, lang, t)}
             </span>
           )}
           {open ? (
@@ -57,22 +67,22 @@ function ServiceAccordion({ category }: { category: typeof serviceCategories[0] 
       {open && !category.comingSoon && (
         <div className="px-6 pb-6 pt-5">
           <p className="text-sm mb-5 pb-4" style={{ color: "#6B6B6B", borderBottom: "1px solid #D4EBF0" }}>
-            {category.description}
+            {category.description[lang]}
           </p>
           <div className="flex flex-col divide-y" style={{ borderColor: "#D4EBF0" }}>
             {category.items.map((item) => (
               <div
-                key={item.name}
+                key={item.name.sr}
                 className="flex items-center justify-between py-3 gap-4"
               >
                 <span className="text-sm" style={{ color: "#2C2C2C" }}>
-                  {item.name}
+                  {item.name[lang]}
                 </span>
                 <span
                   className="text-sm font-semibold shrink-0"
                   style={{ color: "#008cb2" }}
                 >
-                  {formatPrice(item.price)}
+                  {formatPrice(item.price, lang, t)}
                 </span>
               </div>
             ))}
@@ -83,7 +93,7 @@ function ServiceAccordion({ category }: { category: typeof serviceCategories[0] 
       {open && category.comingSoon && (
         <div className="px-6 pb-6 pt-5">
           <p className="text-sm" style={{ color: "#6B6B6B" }}>
-            Ova usluga je u pripremi. Pratite naš{" "}
+            {t.comingSoonBefore}{" "}
             <a
               href="https://www.instagram.com/hildent10/"
               target="_blank"
@@ -93,7 +103,7 @@ function ServiceAccordion({ category }: { category: typeof serviceCategories[0] 
             >
               Instagram
             </a>{" "}
-            za više informacija.
+            {t.comingSoonAfter}
           </p>
         </div>
       )}
@@ -101,11 +111,11 @@ function ServiceAccordion({ category }: { category: typeof serviceCategories[0] 
   );
 }
 
-export default function ServicesAccordionList() {
+export default function ServicesAccordionList({ lang, t }: { lang: Locale; t: T }) {
   return (
     <div className="flex flex-col gap-4">
       {serviceCategories.map((cat) => (
-        <ServiceAccordion key={cat.id} category={cat} />
+        <ServiceAccordion key={cat.id} category={cat} lang={lang} t={t} />
       ))}
     </div>
   );

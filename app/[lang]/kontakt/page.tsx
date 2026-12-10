@@ -1,16 +1,23 @@
 import type { Metadata } from "next";
 import OrbitDecor from "@/components/OrbitDecor";
-import Navbar from "@/components/layout/Navbar";
+import SiteHeader from "@/components/layout/SiteHeader";
 import Footer from "@/components/layout/Footer";
 import Image from "next/image";
 import { MapPin, Phone, Clock, ParkingCircle, ArrowRight } from "lucide-react";
+import { getDictionary, getLang } from "@/lib/dictionaries";
+import { alternatesFor, localePath } from "@/lib/i18n";
 
-export const metadata: Metadata = {
-  title: "Kontakt – Hilandarska 10, Stari Grad, Beograd",
-  description:
-    "Kontaktirajte Hildent: Hilandarska 10, Stari Grad, Beograd. Telefon +381 65 32 23 093, online zakazivanje 24/7, obezbeđen parking. Pon–Pet 09–20h, Sub 09–15h.",
-  alternates: { canonical: "/kontakt" },
-};
+type Props = { params: Promise<{ lang: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const lang = await getLang(params);
+  const t = getDictionary(lang).contact;
+  return {
+    title: t.metaTitle,
+    description: t.metaDescription,
+    alternates: alternatesFor(lang, "kontakt"),
+  };
+}
 
 function InstagramIcon({ size = 18 }: { size?: number }) {
   return (
@@ -22,10 +29,14 @@ function InstagramIcon({ size = 18 }: { size?: number }) {
   );
 }
 
-export default function KontaktPage() {
+export default async function KontaktPage({ params }: Props) {
+  const lang = await getLang(params);
+  const d = getDictionary(lang);
+  const t = d.contact;
+
   return (
     <>
-      <Navbar />
+      <SiteHeader lang={lang} page="kontakt" />
 
       {/* HERO */}
       <section
@@ -37,17 +48,17 @@ export default function KontaktPage() {
           <div className="grid lg:grid-cols-[1fr_1fr] gap-12 items-center">
             <div>
               <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: "#008cb2" }}>
-                Stupite u kontakt
+                {t.eyebrow}
               </span>
               <h1
                 className="font-extrabold mt-2 mb-4 leading-tight"
                 style={{ fontSize: "clamp(40px, 6vw, 72px)", color: "#1A1A1A" }}
               >
-                Kontaktirajte<br />
-                <span style={{ color: "#008cb2" }}>nas</span>
+                {t.title[0]}<br />
+                <span style={{ color: "#008cb2" }}>{t.title[1]}</span>
               </h1>
               <p className="text-lg font-light leading-relaxed" style={{ color: "#6B6B6B" }}>
-                Tu smo za sva vaša pitanja, konsultacije i zakazivanje. Najbrže do termina — pozovite nas ili zakažite online.
+                {t.intro}
               </p>
             </div>
             <div
@@ -56,7 +67,7 @@ export default function KontaktPage() {
             >
               <Image
                 src="/images/DSCF3910.jpg"
-                alt="Hildent ordinacija — tim u radu"
+                alt={t.heroImageAlt}
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
@@ -75,33 +86,33 @@ export default function KontaktPage() {
             {/* INFO */}
             <div>
               <h2 className="text-2xl font-bold mb-8" style={{ color: "#1A1A1A" }}>
-                Informacije
+                {t.info}
               </h2>
 
               <div className="flex flex-col gap-5 mb-10">
                 {[
                   {
                     icon: <MapPin size={18} />,
-                    label: "Adresa",
-                    value: "Hilandarska 10, Beograd (Centar)",
+                    label: t.address,
+                    value: d.common.addressCenter,
                     href: "https://maps.app.goo.gl/75Jy9Ttz38YBNLoU6",
                   },
                   {
                     icon: <Phone size={18} />,
-                    label: "Telefon",
+                    label: t.phone,
                     value: "+381 65 32 23 093",
                     href: "tel:+381653223093",
                   },
                   {
                     icon: <Clock size={18} />,
-                    label: "Radno vreme",
-                    value: "Pon–Pet: 09:00–20:00 · Sub: 09:00–15:00",
+                    label: t.hours,
+                    value: t.hoursValue,
                     href: undefined,
                   },
                   {
                     icon: <ParkingCircle size={18} />,
-                    label: "Parking",
-                    value: "Obezbeđen parking u blizini ordinacije",
+                    label: t.parking,
+                    value: t.parkingValue,
                     href: undefined,
                   },
                   {
@@ -143,7 +154,7 @@ export default function KontaktPage() {
               {/* Map */}
               <div className="rounded-2xl overflow-hidden" style={{ height: "280px", boxShadow: "var(--shadow-md)" }}>
                 <iframe
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2830.5!2d20.457!3d44.819!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zSGlsYW5kYXJza2EgMTA!5e0!3m2!1ssr!2srs!4v1"
+                  src={`https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2830.5!2d20.457!3d44.819!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zSGlsYW5kYXJza2EgMTA!5e0!3m2!1s${lang}!2srs!4v1`}
                   width="100%"
                   height="100%"
                   style={{ border: 0 }}
@@ -162,22 +173,22 @@ export default function KontaktPage() {
               <OrbitDecor tone="white" className="top-[-120px] right-[-120px] w-[360px] h-[360px]" />
               <div className="relative z-10">
                 <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: "#70c9c0" }}>
-                  Zakažite termin
+                  {t.ctaEyebrow}
                 </span>
                 <h2 className="text-3xl font-bold text-white mt-2 mb-4">
-                  Najbrže do vašeg osmeha
+                  {t.ctaTitle}
                 </h2>
                 <p className="text-base leading-relaxed mb-8" style={{ color: "rgba(255,255,255,0.85)" }}>
-                  Zakažite pregled online u par klikova — dostupno 24/7 — ili nas jednostavno pozovite u toku radnog vremena. Odgovaramo brzo i pronaći ćemo termin koji vam odgovara.
+                  {t.ctaText}
                 </p>
 
                 <div className="flex flex-col gap-3">
                   <a
-                    href="/zakazivanje"
+                    href={localePath(lang, "zakazivanje")}
                     className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-md font-semibold text-white transition-all hover:-translate-y-0.5"
                     style={{ background: "#f9a11b", boxShadow: "0 4px 16px rgba(0,0,0,0.2)" }}
                   >
-                    Zakaži online
+                    {d.common.bookOnline}
                     <ArrowRight size={16} />
                   </a>
                   <a
@@ -185,12 +196,12 @@ export default function KontaktPage() {
                     className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-md font-semibold text-white border-2 border-white transition-all hover:bg-white hover:text-teal"
                   >
                     <Phone size={16} />
-                    065 32 23 093
+                    {d.common.phoneDisplay}
                   </a>
                 </div>
 
                 <p className="text-xs mt-6" style={{ color: "rgba(255,255,255,0.7)" }}>
-                  Radno vreme: Pon–Pet 09–20h · Sub 09–15h
+                  {t.ctaHours}
                 </p>
               </div>
             </div>
@@ -199,7 +210,7 @@ export default function KontaktPage() {
         </div>
       </section>
 
-      <Footer />
+      <Footer lang={lang} />
     </>
   );
 }
