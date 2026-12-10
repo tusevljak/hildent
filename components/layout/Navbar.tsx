@@ -136,12 +136,12 @@ export default function Navbar({ lang, t, page, sub }: Props) {
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-8">
+        <nav className="hidden md:flex items-center gap-5 lg:gap-8">
           {navLinks.map((l) => (
             <Link
               key={l.href}
               href={l.href}
-              className="text-sm font-medium transition-colors duration-200 hover:text-teal"
+              className="text-sm font-medium whitespace-nowrap transition-colors duration-200 hover:text-teal"
               style={{ color: "#1A1A1A" }}
             >
               {l.label}
@@ -150,7 +150,7 @@ export default function Navbar({ lang, t, page, sub }: Props) {
         </nav>
 
         {/* CTA + jezik */}
-        <div className="hidden md:flex items-center gap-4">
+        <div className="hidden md:flex items-center gap-3 lg:gap-4">
           <LangSwitch lang={lang} page={page} sub={sub} label={t.switchAria} />
           <a
             href="tel:+381653223093"
