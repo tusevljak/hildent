@@ -73,8 +73,8 @@ export default async function ZakazivanjePage({ params }: Props) {
           >
             <iframe
               id="hildent-booking"
-              src="https://app.hildent.rs/book/?lang=sr"
-              title="Online zakazivanje — Hildent"
+              src={`https://app.hildent.rs/book/?lang=${lang}`}
+              title={t.widgetTitle}
               loading="lazy"
               style={{ width: "100%", border: 0, minHeight: 640, display: "block", borderRadius: 12 }}
             />
