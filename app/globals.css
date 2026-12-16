@@ -46,9 +46,13 @@
 
   /* Prostor na dnu na mobilnom da sticky CTA ne prekriva sadržaj */
   @media (max-width: 767px) {
-    body { padding-bottom: 68px; }
+    body:has(#mobile-cta):not(:has([data-no-mobile-cta])) { padding-bottom: 68px; }
   }
 }
+
+/* Stranica za zakazivanje: traka "Pozovi / Zakaži" bi samo zbunjivala.
+   Van @layer-a, da nadjača Tailwind klasu "flex" na traci. */
+body:has([data-no-mobile-cta]) #mobile-cta { display: none; }
 
 /* Scroll reveal — aktivira se tek kad JS doda .reveal-ready na <html>,
    pa sadržaj nikad ne ostane sakriven ako JS zakaže */
