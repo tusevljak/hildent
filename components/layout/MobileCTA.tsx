@@ -5,6 +5,7 @@ import type { Dictionary } from "@/lib/dictionaries";
 export default function MobileCTA({ lang, t }: { lang: Locale; t: Dictionary["common"] }) {
   return (
     <div
+      id="mobile-cta"
       className="md:hidden fixed bottom-0 left-0 right-0 z-40 flex items-stretch gap-2 px-3 py-2.5"
       style={{
         background: "rgba(255,255,255,0.97)",

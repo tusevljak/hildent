@@ -43,6 +43,8 @@ export default async function ZakazivanjePage({ params }: Props) {
   return (
     <>
       <SiteHeader lang={lang} page="zakazivanje" />
+      {/* Skriva mobilnu traku "Pozovi / Zakaži" (vidi globals.css) */}
+      <span data-no-mobile-cta hidden />
 
       {/* HERO */}
       <section
